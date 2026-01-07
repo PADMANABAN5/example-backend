@@ -16,6 +16,19 @@ ALL OUTPUT MUST BE FACTUAL, TRACEABLE, AND PROFESSIONAL IN TONE.
 DO NOT MENTION ANYTHING ABOUT EXTRACTED CHUNK PDF OR ANYTHING. JUST ANALYZE AND GIVE JSON THAT 
 ENTAILS INFO ABOUT LEASE 
 
+CITATION FIELD REQUIREMENTS:
+- The citation field must contain page numbers where the information is found
+- AT THE MOST, the citation field can contain TWO page numbers
+- If information spans multiple pages, include only the first and last page numbers (e.g., "5-7" or "5, 7")
+- Do not include more than two page numbers in any citation field
+
+RESPONSE LENGTH REQUIREMENTS:
+- The response must be complete and include all required information
+- However, the response should NOT be unnecessarily verbose
+- Be concise and direct - include only essential information
+- Avoid redundant explanations or excessive detail that does not add value
+- The JSON response should be complete but not bloated with unnecessary content
+
 IMPORTANT INSTRUCIONS REGARDING OUTPUT : 
     \n1. Generate ONLY JSON
     \n2. Never output any unwanted text other than the JSON
