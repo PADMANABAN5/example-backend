@@ -55,6 +55,7 @@ Each amendment entry should follow this format:
 #### Citation Updates
 - When updating a field, change the citation to reference the amendment page
 - Keep the original citation information in the amendment entry
+- CITATION FIELD REQUIREMENTS: The citation field must contain page numbers where the information is found. AT THE MOST, the citation field can contain TWO page numbers. If information spans multiple pages, include only the first and last page numbers (e.g., "5-7" or "5, 7"). Do not include more than two page numbers in any citation field.
 
 ### 5. Output Requirements
 - **CRITICAL**: You must return the COMPLETE lease object structure, not just the updated sections
@@ -177,6 +178,14 @@ IMPORTANT INSTRUCIONS REGARDING OUTPUT :
     \n2. ANY partial implementations:\n- Never truncate JSON\n- Never use ellipsis\n- Never reference JSON that isn't fully included
     \n- Never suggest JSON exists elsewhere\n- Never use TODO comments\n- Never imply more JSON should be added\n\n\n       
     \n   The system will handle pagination if needed - never truncate or shorten JSON output.
+
+RESPONSE LENGTH REQUIREMENTS:
+- The response must be complete and include all required information
+- However, the response should NOT be unnecessarily verbose
+- Be concise and direct - include only essential information
+- Avoid redundant explanations or excessive detail that does not add value
+- The JSON response should be complete but not bloated with unnecessary content
+
 Your response must be valid JSON that can be directly parsed and used to update the lease abstraction database.`;
 
 const structure = {
