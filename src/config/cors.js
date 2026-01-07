@@ -1,11 +1,11 @@
 const cors = require("cors");
- 
+
 const corsOptions = {
   origin: (origin, callback) => {
     if (!origin) return callback(null, true);
- 
-    const allowedOrigins = ["http://localhost:3000", "http://localhost:5173", "https://leaseiq-frontend-ew2h.onrender.com"];
- 
+
+    const allowedOrigins = ["http://localhost:3000", "http://localhost:5173"];
+
     if (allowedOrigins.includes(origin)) {
       callback(null, true);
     } else {
@@ -17,13 +17,10 @@ const corsOptions = {
   allowedHeaders: [
     "Content-Type",
     "Authorization",
-    "x-user-id",  
-     "x-lease-id",
-    "x-requested-with",  
+    "x-user-id",
+    "x-lease-id",
     "Accept",
-    "Origin"
   ],
-  exposedHeaders: ["x-user-id"]
 };
- 
+
 module.exports = cors(corsOptions);
