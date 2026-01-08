@@ -329,6 +329,19 @@ class LeaseController {
       return res.status(500).json({ error: "Failed to read document" });
     }
   }
+
+  static async updateCurrentPeriods(req, res) {
+    try {
+      await LeaseModel.updateCurrentPeriodsForUser(req.user.user_id);
+      return res.json({
+        success: true,
+        message: "Leases updated with current period details",
+      });
+    } catch (err) {
+      console.error("Update Current Periods Error:", err);
+      return res.status(500).json({ error: "Failed to update leases" });
+    }
+  }
 }
 
 module.exports = LeaseController;
