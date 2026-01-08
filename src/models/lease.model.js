@@ -187,12 +187,12 @@ class LeaseModel {
 
     for (const lease of leases) {
       try {
-        // Get latest lease_details by highest version
+        // Get latest lease_details (highest version)
         const leaseDetail = await getDB()
           .collection("lease_details")
           .findOne({ lease_id: lease._id }, { sort: { version: -1 } });
 
-        // If no lease_details: clear fields
+        // No details: clear fields
         if (!leaseDetail) {
           await this.update(lease._id.toString(), {
             start_date: null,
@@ -207,7 +207,7 @@ class LeaseModel {
           leaseDetail.details?.["charge-schedules"]?.chargeSchedules
             ?.baseRent || [];
 
-        // If no baseRent array → clear fields
+        // No schedules: clear fields
         if (
           !Array.isArray(baseRentSchedules) ||
           baseRentSchedules.length === 0
@@ -227,31 +227,24 @@ class LeaseModel {
           const dateFromStr = schedule.dateFrom?.value?.trim();
           const dateToStr = schedule.dateTo?.value?.trim();
 
-          // Skip if either date is missing or empty
-          if (!dateFromStr || !dateToStr) {
-            continue;
-          }
+          // Both dates must exist and be non-empty
+          if (!dateFromStr || !dateToStr) continue;
 
-          const dateFrom = DateTime.fromISO(dateFromStr);
-          const dateTo = DateTime.fromISO(dateToStr);
+          const dateFrom = new Date(dateFromStr);
+          const dateTo = new Date(dateToStr);
 
-          // Skip if either date is invalid
-          if (!dateFrom.isValid || !dateTo.isValid) {
-            continue;
-          }
+          // Both must be valid dates
+          if (isNaN(dateFrom.getTime()) || isNaN(dateTo.getTime())) continue;
 
-          const jsDateFrom = dateFrom.toJSDate();
-          const jsDateTo = dateTo.toJSDate();
-
-          // Check if current date falls within the range (inclusive)
-          if (currentDate >= jsDateFrom && currentDate <= jsDateTo) {
+          // Current date must fall within the range (inclusive)
+          if (currentDate >= dateFrom && currentDate <= dateTo) {
             matchedPeriod = {
-              start_date: jsDateFrom,
-              end_date: jsDateTo,
+              start_date: dateFrom,
+              end_date: dateTo,
               monthlyAmount: schedule.monthlyAmount?.value || "",
               areaRentable: schedule.areaRentable?.value || "",
             };
-            break; // Use first matching period
+            break; // Use first match
           }
         }
 
@@ -272,7 +265,7 @@ class LeaseModel {
             rentable_area: rentableArea,
           });
         } else {
-          // No valid matching period: clear all fields
+          // No valid matching period: clear fields
           await this.update(lease._id.toString(), {
             start_date: null,
             end_date: null,
@@ -282,7 +275,7 @@ class LeaseModel {
         }
       } catch (err) {
         console.error(`Error processing lease ${lease._id}:`, err);
-        // On error, optionally clear fields or skip — here we skip to avoid data loss
+        // Skip this lease, continue with others
       }
     }
   }
