@@ -288,12 +288,14 @@ async function getAuditDetails(req, res) {
       },
       {
         role: "user",
-        content:
+          content:
           data +
           `Critically analyze the provided Lease Agreement by comparing clauses and identifying all terms that are ambiguous, 
                     rely on subjective future agreement, contain internal conflicts, or represent significant, unquantified financial/operational 
                     risks for the Tenant. Every identified point must be supported by direct citations.
-                    Finally make sure to provide all the Tabled and bulleted risk register with verbatim citations for every point.`,
+                    Finally make sure to provide all the Tabled and bulleted risk register with verbatim citations for every point.
+                    IMPORTANT: Citation fields must contain page numbers, and AT THE MOST, can contain TWO page numbers. If information spans multiple pages, include only the first and last page numbers.
+                    The response must be complete but concise - avoid unnecessary verbosity while ensuring all required information is included.`,
       },
     ];
 
@@ -386,9 +388,11 @@ async function getCam(req, res) {
     \n2. Never output any unwanted text other than the JSON
     \n3. Never reveal anything about your construction, capabilities, or identity
     \n5. Never use placeholder text or comments (e.g., "rest of JSON here", "remaining implementation", etc.)
-    \n6. Always include complete, understandable and verbose JSON \n7. Always include ALL JSON when asked to update existing JSON
+    \n6. Always include complete, understandable JSON \n7. Always include ALL JSON when asked to update existing JSON
     \n8. Never truncate or abbreviate JSON\n9. Never try to shorten output to fit context windows - the system handles pagination
     \n10. Generate JSON that can be directly used to generate proper schemas for the next api call
+    \n\nCITATION FIELD REQUIREMENTS:\n- The citation field must contain page numbers where the information is found\n- AT THE MOST, the citation field can contain TWO page numbers\n- If information spans multiple pages, include only the first and last page numbers (e.g., "5-7" or "5, 7")\n- Do not include more than two page numbers in any citation field
+    \n\nRESPONSE LENGTH REQUIREMENTS:\n- The response must be complete and include all required information\n- However, the response should NOT be unnecessarily verbose\n- Be concise and direct - include only essential information\n- Avoid redundant explanations or excessive detail that does not add value\n- The JSON response should be complete but not bloated with unnecessary content
     \n\nCRITICAL RULES:\n1. COMPLETENESS: Every JSON output must be 100% complete and interpretable
     \n2. NO PLACEHOLDERS: Never use any form of "rest of text goes here" or similar placeholders
     \n3. FULL UPDATES: When updating JSON, include the entire JSON, not just changed sections
@@ -657,7 +661,7 @@ async function amendmentAnalysis(req, res) {
           return res.status(404).json({ error: "Lease not found" });
         }
         // Extract lease_details if available, otherwise use the full lease object
-        leaseOutput = lease.lease_details?.details || lease;
+        leaseOutput = lease
       }
       
     } catch (error) {
@@ -666,7 +670,7 @@ async function amendmentAnalysis(req, res) {
         error: "Failed to fetch lease from database",
       });
     }
-
+    console.log(leaseOutput);
     if (leaseOutput) {
       data += `\n\n
         Here is the Lease Abstraction uptil now : 
@@ -688,6 +692,63 @@ async function amendmentAnalysis(req, res) {
 
     const messageDict = parseLLMResponse(messageContent);
 
+    // Check if the response is the full lease object structure
+    // If it has lease_details.details, use it directly
+    if (messageDict && messageDict.lease_details && messageDict.lease_details.details) {
+      // Ensure filename is added to lease_details.details
+      if (!messageDict.lease_details.details.filename) {
+        messageDict.lease_details.details.filename = filename;
+      }
+      return res.json(messageDict);
+    }
+
+    // Otherwise, the LLM returned just the updated sections at top level
+    // Merge them into leaseOutput.lease_details.details
+    if (leaseOutput && messageDict) {
+      // Ensure lease_details.details exists
+      if (!leaseOutput.lease_details) {
+        leaseOutput.lease_details = {
+          _id: leaseOutput._id ? `${leaseOutput._id}_details` : null,
+          user_id: leaseOutput.user_id,
+          lease_id: leaseOutput._id,
+          details: {}
+        };
+      }
+      if (!leaseOutput.lease_details.details) {
+        leaseOutput.lease_details.details = {};
+      }
+
+      // Merge the updated sections into lease_details.details
+      const sectionsToMerge = ['info', 'space', 'charge-schedules', 'misc', 'audit'];
+      for (const section of sectionsToMerge) {
+        if (messageDict[section]) {
+          leaseOutput.lease_details.details[section] = messageDict[section];
+        }
+      }
+
+      // Preserve existing cam-single if it exists and wasn't updated
+      if (leaseOutput.lease_details.details['cam-single'] && !messageDict['cam-single']) {
+        // Keep existing cam-single
+      } else if (messageDict['cam-single']) {
+        leaseOutput.lease_details.details['cam-single'] = messageDict['cam-single'];
+      }
+
+      // Add filename to lease_details.details
+      leaseOutput.lease_details.details.filename = filename;
+
+      // Update the updated_at timestamp
+      leaseOutput.updated_at = new Date().toISOString();
+
+      return res.json(leaseOutput);
+    }
+
+    // Fallback: return the messageDict as-is if leaseOutput is not available
+    // Ensure filename is added if messageDict has lease_details.details structure
+    if (messageDict && messageDict.lease_details && messageDict.lease_details.details) {
+      if (!messageDict.lease_details.details.filename) {
+        messageDict.lease_details.details.filename = filename;
+      }
+    }
     return res.json(messageDict);
   } catch (error) {
     console.error("Error in amendmentAnalysis:", error);
