@@ -143,6 +143,7 @@ class LeaseModel {
           start_date: 1,
           end_date: 1,
           unit_number: "$unit.unit_number",
+          square_ft: "$unit.square_ft",
           monthly_rent: "$unit.monthly_rent",
           property_name: "$property.property_name",
           address: "$property.address",
