@@ -163,6 +163,35 @@ class LeaseDetailModel {
       ])
       .toArray();
   }
+
+  static async getByLeaseIdAndVersion(lease_id, user_id, version) {
+  return getDB()
+    .collection(COLLECTION)
+    .findOne({
+      lease_id: new ObjectId(lease_id),
+      user_id: new ObjectId(user_id),
+      version: version,
+    });
+}
+
+static async updateVersion(lease_id, user_id, version, details) {
+  return getDB()
+    .collection(COLLECTION)
+    .updateOne(
+      {
+        lease_id: new ObjectId(lease_id),
+        user_id: new ObjectId(user_id),
+        version: version,
+      },
+      {
+        $set: {
+          details,
+          updated_at: new Date(),
+        },
+      }
+    );
+}
+
 }
 
 module.exports = LeaseDetailModel;
