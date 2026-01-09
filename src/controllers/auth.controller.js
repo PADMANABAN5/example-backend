@@ -4,9 +4,11 @@ const { generateToken } = require("../utils/jwt");
 const UserModel = require("../models/user.model");
 const RoleModel = require("../models/role.model");
 const OrganizationModel = require("../models/organization.model")
+const {decrypt} = require("../middlewares/auth.middleware");
 
 exports.login = async (req, res) => {
   try {
+    console.log("Request body:", req.body);
     const { email, username, password } = req.body;
 
     if ((!email && !username) || !password) {
@@ -31,7 +33,10 @@ exports.login = async (req, res) => {
       return res.status(401).json({ message: "Account is deactivated" });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    // const isMatch = await bcrypt.compare(password, user.password);
+
+    const decryptedPassword = decrypt(password)
+    const isMatch = await bcrypt.compare(decryptedPassword, user.password)
     if (!isMatch) {
       return res.status(401).json({ message: "Invalid credentials" });
     }
@@ -108,7 +113,10 @@ exports.signup = async (req, res) => {
       return res.status(500).json({ message: "Individual role not found" });
     }
 
-    const hashedPassword = await bcrypt.hash(password, 12);
+    // const hashedPassword = await bcrypt.hash(password, 12);
+
+    const decryptedPassword = decrypt(password)
+    const hashedPassword = await bcrypt.hash(decryptedPassword, 12)
 
     const userId = await UserModel.create({
       name: name.trim(),
