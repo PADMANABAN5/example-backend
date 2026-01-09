@@ -3,7 +3,7 @@ const PropertyModel = require("../models/property.model");
 class PropertyController {
   static async getMyProperties(req, res) {
     try {
-      const properties = await PropertyModel.getByUser(req.user.user_id);
+      const properties = await PropertyModel.getByUser(req.user);
       return res.json({ data: properties });
     } catch (err) {
       console.error("Get Properties Error:", err);
@@ -13,10 +13,7 @@ class PropertyController {
 
   static async getById(req, res) {
     try {
-      const property = await PropertyModel.getById(
-        req.params.id,
-        req.user.user_id
-      );
+      const property = await PropertyModel.getById(req.params.id, req.user);
 
       if (!property) {
         return res.status(404).json({ error: "Property not found" });

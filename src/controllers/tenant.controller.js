@@ -4,7 +4,8 @@ const LeaseModel = require("../models/lease.model");
 class TenantController {
   static async getTenants(req, res) {
     try {
-      const data = await TenantModel.getTenantSummaryByUser(req.user.user_id);
+      const data = await TenantModel.getTenantSummaryByUser(req.user);
+
       return res.json({ data });
     } catch (err) {
       console.error("Get Tenants Summary Error:", err);
@@ -16,17 +17,14 @@ class TenantController {
     try {
       const { tenantId } = req.params;
 
-      //tenant ownership
-      const tenant = await TenantModel.getById(tenantId, req.user.user_id);
+      // Check if the tenant belongs to the user's organization (or is owned by individual user)
+      const tenant = await TenantModel.getById(tenantId, req.user);
 
       if (!tenant) {
         return res.status(404).json({ error: "Tenant not found" });
       }
 
-      const leases = await LeaseModel.getLeasesByTenant(
-        tenantId,
-        req.user.user_id
-      );
+      const leases = await LeaseModel.getLeasesByTenant(tenantId, req.user);
 
       return res.json({
         tenant: tenant.tenant_name,
