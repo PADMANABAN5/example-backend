@@ -103,7 +103,7 @@ class LeaseDetailModel {
     return docs[0] || null;
   }
 
-  static async createLeaseDetailsVersion(data, session) {
+  static async createVersion(data, session) {
     return getDB()
       .collection(COLLECTION)
       .insertOne(
