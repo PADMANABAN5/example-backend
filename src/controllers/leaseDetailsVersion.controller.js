@@ -1,7 +1,7 @@
 const { getDB } = require("../config/db");
 const LeaseModel = require("../models/lease.model");
 const { ObjectId } = require("mongodb");
-const LeaseDetailModel = require("../models/leaseDetail.model")
+const LeaseDetailModel = require("../models/leaseDetail.model");
 
 const deepMerge = (target, source) => {
   for (const key in source) {
@@ -19,7 +19,6 @@ const deepMerge = (target, source) => {
 };
 
 class LeaseDetailsVersion {
-
   static async updateLeaseDetailsVersion(req, res) {
     try {
       const leaseId = req.params.id;
@@ -27,7 +26,9 @@ class LeaseDetailsVersion {
       let { lease_details } = req.body;
 
       if (!lease_details || typeof lease_details !== "object") {
-        return res.status(400).json({ error: "lease_details object is required" });
+        return res
+          .status(400)
+          .json({ error: "lease_details object is required" });
       }
 
       if (typeof lease_details === "string") {
@@ -35,23 +36,27 @@ class LeaseDetailsVersion {
         try {
           lease_details = JSON.parse(lease_details);
         } catch {
-          return res.status(400).json({ error: "Invalid JSON in lease_details" });
+          return res
+            .status(400)
+            .json({ error: "Invalid JSON in lease_details" });
         }
       }
 
-      const lease = await LeaseModel.getByIdFull(leaseId, req.user.user_id);
+      const lease = await LeaseModel.getByIdFull(leaseId, req.user);
       if (!lease) {
         return res.status(404).json({ error: "Lease not found" });
       }
 
       const existingVersion = await LeaseDetailModel.getByLeaseIdAndVersion(
         leaseId,
-        req.user.user_id,
+        req.user,
         versionNumber
       );
 
       if (!existingVersion) {
-        return res.status(404).json({ error: `Version ${versionNumber} not found` });
+        return res
+          .status(404)
+          .json({ error: `Version ${versionNumber} not found` });
       }
 
       const updatedDetails = deepMerge(
@@ -61,7 +66,7 @@ class LeaseDetailsVersion {
 
       await LeaseDetailModel.updateVersion(
         leaseId,
-        req.user.user_id,
+        req.user,
         versionNumber,
         updatedDetails
       );
@@ -78,4 +83,4 @@ class LeaseDetailsVersion {
   }
 }
 
-module.exports = LeaseDetailsVersion
+module.exports = LeaseDetailsVersion;
