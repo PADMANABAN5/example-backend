@@ -13,3 +13,5 @@ cached_pdfs/
 # Other sensitive files
 secret.js
 init-user.js
+#pem keys
+keys/

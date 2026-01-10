@@ -1,3 +1,5 @@
+require("dotenv").config();
+const crypto = require("crypto");
 const { verifyToken } = require("../utils/jwt");
 
 exports.auth = (req, res, next) => {
@@ -15,4 +17,18 @@ exports.auth = (req, res, next) => {
   } catch (err) {
     return res.status(401).json({ message: "Invalid or expired token" });
   }
+};
+
+
+exports.decrypt = function decryptPassword(encryptedPassword) {
+  const PRIVATE_KEY = process.env.PRIVATE_KEY?.replace(/\\n/g, "\n");
+
+  return crypto.privateDecrypt(
+    {
+      key: PRIVATE_KEY,
+      padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
+      oaepHash: "sha256",
+    },
+    Buffer.from(encryptedPassword, "base64")
+  ).toString("utf8");
 };
