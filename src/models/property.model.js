@@ -9,6 +9,9 @@ class PropertyModel {
       .insertOne(
         {
           user_id: new ObjectId(data.user_id),
+          organization_id: data.organization_id
+            ? new ObjectId(data.organization_id)
+            : null, // Save org if exists
           property_name: data.property_name,
           address: data.address || null,
           created_at: new Date(),
@@ -17,22 +20,33 @@ class PropertyModel {
       );
   }
 
-  // GET ALL PROPERTIES FOR USER
-  static getByUser(user_id) {
+  // GET ALL PROPERTIES FOR USER/ORG
+  static getByUser(user) {
+    const query = {};
+
+    if (user.organization_id) {
+      query.organization_id = new ObjectId(user.organization_id);
+    } else {
+      query.user_id = new ObjectId(user.user_id);
+    }
+
     return getDB()
       .collection(COLLECTION)
-      .find({ user_id: new ObjectId(user_id) })
+      .find(query)
       .sort({ created_at: -1 })
       .toArray();
   }
 
-  static getById(property_id, user_id) {
-    return getDB()
-      .collection(COLLECTION)
-      .findOne({
-        _id: new ObjectId(property_id),
-        user_id: new ObjectId(user_id),
-      });
+  static getById(property_id, user) {
+    const query = { _id: new ObjectId(property_id) };
+
+    if (user.organization_id) {
+      query.organization_id = new ObjectId(user.organization_id);
+    } else {
+      query.user_id = new ObjectId(user.user_id);
+    }
+
+    return getDB().collection(COLLECTION).findOne(query);
   }
 }
 

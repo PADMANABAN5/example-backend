@@ -4,7 +4,11 @@ const corsOptions = {
   origin: (origin, callback) => {
     if (!origin) return callback(null, true);
 
-    const allowedOrigins = ["http://localhost:3000", "http://localhost:5173"];
+    const allowedOrigins = [
+      "http://localhost:3000",
+      "http://localhost:5173",
+      "leaseiq-react-hmbm3.ondigitalocean.app",
+    ];
 
     if (allowedOrigins.includes(origin)) {
       callback(null, true);

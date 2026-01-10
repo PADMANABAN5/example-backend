@@ -60,6 +60,7 @@ class PortfolioController {
       const property = await PropertyModel.create(
         {
           user_id: req.user.user_id,
+          organization_id: req.user.organization_id || null,
           property_name,
           address,
         },
@@ -69,6 +70,7 @@ class PortfolioController {
       const unit = await UnitModel.create(
         {
           user_id: req.user.user_id,
+          organization_id: req.user.organization_id || null,
           property_id: property.insertedId,
           unit_number,
           square_ft,
@@ -79,6 +81,7 @@ class PortfolioController {
       const tenant = await TenantModel.create(
         {
           user_id: req.user.user_id,
+          organization_id: req.user.organization_id || null,
           tenant_name,
         },
         session
@@ -87,6 +90,7 @@ class PortfolioController {
       const lease = await LeaseModel.create(
         {
           user_id: req.user.user_id,
+          organization_id: req.user.organization_id || null,
           tenant_id: tenant.insertedId,
           unit_id: unit.insertedId,
         },
@@ -102,6 +106,7 @@ class PortfolioController {
       const docResult = await LeaseDocumentModel.create(
         {
           user_id: req.user.user_id,
+          organization_id: req.user.organization_id || null,
           lease_id: lease.insertedId,
           document_name: req.file.originalname,
           document_type,
@@ -114,6 +119,7 @@ class PortfolioController {
       await LeaseDetailModel.createVersion(
         {
           user_id: req.user.user_id,
+          organization_id: req.user.organization_id || null,
           lease_id: lease.insertedId,
           source_document_id: docResult.insertedId,
           version: 1,

@@ -12,6 +12,9 @@ class LeaseDetailModel {
           user_id: new ObjectId(data.user_id),
           lease_id: new ObjectId(data.lease_id),
           details: data.details,
+          organization_id: data.organization_id
+            ? new ObjectId(data.organization_id)
+            : null, // organization scoping
           created_at: new Date(),
           updated_at: new Date(),
         },
@@ -19,23 +22,31 @@ class LeaseDetailModel {
       );
   }
 
-  static getByLeaseId(lease_id, user_id) {
-    return getDB()
-      .collection(COLLECTION)
-      .findOne({
-        lease_id: new ObjectId(lease_id),
-        user_id: new ObjectId(user_id),
-      });
+  static getByLeaseId(lease_id, user) {
+    const query = { lease_id: new ObjectId(lease_id) };
+
+    if (user.organization_id) {
+      query.organization_id = new ObjectId(user.organization_id);
+    } else {
+      query.user_id = new ObjectId(user.user_id);
+    }
+
+    return getDB().collection(COLLECTION).findOne(query);
   }
 
-  static updateByLeaseId(lease_id, user_id, details, session) {
+  static updateByLeaseId(lease_id, user, details, session) {
+    const query = { lease_id: new ObjectId(lease_id) };
+
+    if (user.organization_id) {
+      query.organization_id = new ObjectId(user.organization_id);
+    } else {
+      query.user_id = new ObjectId(user.user_id);
+    }
+
     return getDB()
       .collection(COLLECTION)
       .updateOne(
-        {
-          lease_id: new ObjectId(lease_id),
-          user_id: new ObjectId(user_id),
-        },
+        query,
         {
           $set: {
             details,
@@ -46,35 +57,45 @@ class LeaseDetailModel {
       );
   }
 
-  static deleteByLeaseId(lease_id, user_id, session) {
-    return getDB()
-      .collection(COLLECTION)
-      .deleteOne(
-        {
-          lease_id: new ObjectId(lease_id),
-          user_id: new ObjectId(user_id),
-        },
-        { session }
-      );
+  static deleteByLeaseId(lease_id, user, session) {
+    const query = { lease_id: new ObjectId(lease_id) };
+
+    if (user.organization_id) {
+      query.organization_id = new ObjectId(user.organization_id);
+    } else {
+      query.user_id = new ObjectId(user.user_id);
+    }
+
+    return getDB().collection(COLLECTION).deleteOne(query, { session });
   }
 
-  static getActive(lease_id, user_id) {
-    return getDB()
-      .collection(COLLECTION)
-      .findOne({
-        lease_id: new ObjectId(lease_id),
-        user_id: new ObjectId(user_id),
-        is_active: true,
-      });
+  static getActive(lease_id, user) {
+    const query = {
+      lease_id: new ObjectId(lease_id),
+      is_active: true,
+    };
+
+    if (user.organization_id) {
+      query.organization_id = new ObjectId(user.organization_id);
+    } else {
+      query.user_id = new ObjectId(user.user_id);
+    }
+
+    return getDB().collection(COLLECTION).findOne(query);
   }
 
-  static async getLatestVersion(lease_id, user_id) {
+  static async getLatestVersion(lease_id, user) {
+    const query = { lease_id: new ObjectId(lease_id) };
+
+    if (user.organization_id) {
+      query.organization_id = new ObjectId(user.organization_id);
+    } else {
+      query.user_id = new ObjectId(user.user_id);
+    }
+
     const docs = await getDB()
       .collection(COLLECTION)
-      .find({
-        lease_id: new ObjectId(lease_id),
-        user_id: new ObjectId(user_id),
-      })
+      .find(query)
       .sort({ version: -1 })
       .limit(1)
       .toArray();
@@ -82,26 +103,7 @@ class LeaseDetailModel {
     return docs[0] || null;
   }
 
-  static deactivateActive(lease_id, user_id, session) {
-    return getDB()
-      .collection(COLLECTION)
-      .updateMany(
-        {
-          lease_id: new ObjectId(lease_id),
-          user_id: new ObjectId(user_id),
-          is_active: true,
-        },
-        {
-          $set: {
-            is_active: false,
-            updated_at: new Date(),
-          },
-        },
-        { session }
-      );
-  }
-
-  static createVersion(data, session) {
+  static async createVersion(data, session) {
     return getDB()
       .collection(COLLECTION)
       .insertOne(
@@ -111,34 +113,44 @@ class LeaseDetailModel {
           source_document_id: new ObjectId(data.source_document_id),
           version: data.version,
           details: data.details,
-          is_active: true,
+          is_active: data.is_active ?? true,
+          organization_id: data.organization_id
+            ? new ObjectId(data.organization_id)
+            : null,
           created_at: new Date(),
-          updated_at: new Date(),
         },
         { session }
       );
   }
 
-  static getByDocumentId(lease_id, document_id, user_id) {
-    return getDB()
-      .collection(COLLECTION)
-      .findOne({
-        lease_id: new ObjectId(lease_id),
-        source_document_id: new ObjectId(document_id),
-        user_id: new ObjectId(user_id),
-      });
+  static getByDocumentId(lease_id, document_id, user) {
+    const query = {
+      lease_id: new ObjectId(lease_id),
+      source_document_id: new ObjectId(document_id),
+    };
+
+    if (user.organization_id) {
+      query.organization_id = new ObjectId(user.organization_id);
+    } else {
+      query.user_id = new ObjectId(user.user_id);
+    }
+
+    return getDB().collection(COLLECTION).findOne(query);
   }
 
-  static async getVersionTimeline(lease_id, user_id) {
+  static async getVersionTimeline(lease_id, user) {
+    const matchQuery = { lease_id: new ObjectId(lease_id) };
+
+    if (user.organization_id) {
+      matchQuery.organization_id = new ObjectId(user.organization_id);
+    } else {
+      matchQuery.user_id = new ObjectId(user.user_id);
+    }
+
     return getDB()
       .collection(COLLECTION)
       .aggregate([
-        {
-          $match: {
-            lease_id: new ObjectId(lease_id),
-            user_id: new ObjectId(user_id),
-          },
-        },
+        { $match: matchQuery },
         {
           $lookup: {
             from: "lease_documents",
@@ -164,34 +176,42 @@ class LeaseDetailModel {
       .toArray();
   }
 
-  static async getByLeaseIdAndVersion(lease_id, user_id, version) {
-  return getDB()
-    .collection(COLLECTION)
-    .findOne({
+  static async getByLeaseIdAndVersion(lease_id, user, version) {
+    const query = {
       lease_id: new ObjectId(lease_id),
-      user_id: new ObjectId(user_id),
       version: version,
-    });
-}
+    };
 
-static async updateVersion(lease_id, user_id, version, details) {
-  return getDB()
-    .collection(COLLECTION)
-    .updateOne(
-      {
-        lease_id: new ObjectId(lease_id),
-        user_id: new ObjectId(user_id),
-        version: version,
-      },
-      {
+    if (user.organization_id) {
+      query.organization_id = new ObjectId(user.organization_id);
+    } else {
+      query.user_id = new ObjectId(user.user_id);
+    }
+
+    return getDB().collection(COLLECTION).findOne(query);
+  }
+
+  static async updateVersion(lease_id, user, version, details) {
+    const query = {
+      lease_id: new ObjectId(lease_id),
+      version: version,
+    };
+
+    if (user.organization_id) {
+      query.organization_id = new ObjectId(user.organization_id);
+    } else {
+      query.user_id = new ObjectId(user.user_id);
+    }
+
+    return getDB()
+      .collection(COLLECTION)
+      .updateOne(query, {
         $set: {
           details,
           updated_at: new Date(),
         },
-      }
-    );
-}
-
+      });
+  }
 }
 
 module.exports = LeaseDetailModel;

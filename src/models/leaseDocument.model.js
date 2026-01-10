@@ -9,6 +9,9 @@ class LeaseDocumentModel {
         {
           user_id: new ObjectId(data.user_id),
           lease_id: new ObjectId(data.lease_id),
+          organization_id: data.organization_id
+            ? new ObjectId(data.organization_id)
+            : null,
           document_name: data.document_name,
           document_type: data.document_type,
           file_path: data.file_path,
@@ -18,13 +21,16 @@ class LeaseDocumentModel {
       );
   }
 
-  static getById(id, user_id) {
-    return getDB()
-      .collection(COLLECTION)
-      .findOne({
-        _id: new ObjectId(id),
-        user_id: new ObjectId(user_id),
-      });
+  static getById(id, user) {
+    const query = { _id: new ObjectId(id) };
+
+    if (user.organization_id) {
+      query.organization_id = new ObjectId(user.organization_id);
+    } else {
+      query.user_id = new ObjectId(user.user_id);
+    }
+
+    return getDB().collection(COLLECTION).findOne(query);
   }
 }
 

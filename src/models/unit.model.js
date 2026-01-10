@@ -8,6 +8,9 @@ class UnitModel {
       .insertOne(
         {
           user_id: new ObjectId(data.user_id),
+          organization_id: data.organization_id
+            ? new ObjectId(data.organization_id)
+            : null,
           property_id: new ObjectId(data.property_id),
           unit_number: data.unit_number,
           square_ft: data.square_ft || null,

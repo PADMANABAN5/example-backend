@@ -13,6 +13,9 @@ class LeaseModel {
           user_id: new ObjectId(data.user_id),
           tenant_id: new ObjectId(data.tenant_id),
           unit_id: new ObjectId(data.unit_id),
+          organization_id: data.organization_id
+            ? new ObjectId(data.organization_id)
+            : null, // Save org if exists
           start_date: data.start_date || null,
           end_date: data.end_date || null,
           monthly_rent: data.monthly_rent || null,
@@ -44,14 +47,17 @@ class LeaseModel {
   }
 
   // GET COMPLETE LEASE VIEW
-  static async getByIdFull(lease_id, user_id) {
+  static async getByIdFull(lease_id, user) {
+    const matchQuery = { _id: new ObjectId(lease_id) };
+
+    if (user.organization_id) {
+      matchQuery.organization_id = new ObjectId(user.organization_id);
+    } else {
+      matchQuery.user_id = new ObjectId(user.user_id);
+    }
+
     const pipeline = [
-      {
-        $match: {
-          _id: new ObjectId(lease_id),
-          user_id: new ObjectId(user_id),
-        },
-      },
+      { $match: matchQuery },
       {
         $lookup: {
           from: "tenants",
@@ -111,36 +117,39 @@ class LeaseModel {
   }
 
   // UPSERT LEASE DETAILS
-  static upsertLeaseDetails(lease_id, user_id, details) {
+  static upsertLeaseDetails(lease_id, user, details) {
+    const query = { lease_id: new ObjectId(lease_id) };
+
+    if (user.organization_id) {
+      query.organization_id = new ObjectId(user.organization_id);
+    } else {
+      query.user_id = new ObjectId(user.user_id);
+    }
+
     return getDB()
       .collection("lease_details")
       .updateOne(
+        query,
         {
-          lease_id: new ObjectId(lease_id),
-          user_id: new ObjectId(user_id),
-        },
-        {
-          $set: {
-            details,
-            updated_at: new Date(),
-          },
-          $setOnInsert: {
-            created_at: new Date(),
-          },
+          $set: { details, updated_at: new Date() },
+          $setOnInsert: { created_at: new Date() },
         },
         { upsert: true }
       );
   }
 
   // GET ALL LEASES FOR A TENANT
-  static async getLeasesByTenant(tenant_id, user_id) {
+  static async getLeasesByTenant(tenant_id, user) {
+    const matchQuery = { tenant_id: new ObjectId(tenant_id) };
+
+    if (user.organization_id) {
+      matchQuery.organization_id = new ObjectId(user.organization_id);
+    } else {
+      matchQuery.user_id = new ObjectId(user.user_id);
+    }
+
     const pipeline = [
-      {
-        $match: {
-          tenant_id: new ObjectId(tenant_id),
-          user_id: new ObjectId(user_id),
-        },
-      },
+      { $match: matchQuery },
       {
         $lookup: {
           from: "units",
@@ -173,24 +182,40 @@ class LeaseModel {
       },
     ];
 
-    return getDB().collection("leases").aggregate(pipeline).toArray();
+    return getDB().collection(COLLECTION).aggregate(pipeline).toArray();
   }
 
   // UPDATE CURRENT LEASE PERIODS FOR ALL LEASES OF A USER
-  static async updateCurrentPeriodsForUser(user_id) {
+  static async updateCurrentPeriodsForUser(user) {
+    const findQuery = {};
+
+    if (user.organization_id) {
+      findQuery.organization_id = new ObjectId(user.organization_id);
+    } else {
+      findQuery.user_id = new ObjectId(user.user_id);
+    }
+
     const leases = await getDB()
       .collection(COLLECTION)
-      .find({ user_id: new ObjectId(user_id) })
+      .find(findQuery)
       .toArray();
 
     const currentDate = new Date();
 
     for (const lease of leases) {
       try {
-        // Get latest lease_details (highest version)
+        // Get latest lease_details (scoped to same org/user)
+        const leaseDetailQuery = { lease_id: lease._id };
+
+        if (user.organization_id) {
+          leaseDetailQuery.organization_id = new ObjectId(user.organization_id);
+        } else {
+          leaseDetailQuery.user_id = new ObjectId(user.user_id);
+        }
+
         const leaseDetail = await getDB()
           .collection("lease_details")
-          .findOne({ lease_id: lease._id }, { sort: { version: -1 } });
+          .findOne(leaseDetailQuery, { sort: { version: -1 } });
 
         // No details: clear fields
         if (!leaseDetail) {
@@ -244,7 +269,7 @@ class LeaseModel {
               monthlyAmount: schedule.monthlyAmount?.value || "",
               areaRentable: schedule.areaRentable?.value || "",
             };
-            break; // Use first match
+            break;
           }
         }
 
