@@ -18,6 +18,7 @@ const {
   cam,
   amendments,
 } = require("../utils/references");
+
 const { ANALYSIS_CONFIG, MOCK_LEASE_RESPONSE } = require("../utils/constants");
 const LeaseModel = require("../models/lease.model");
 
@@ -459,15 +460,25 @@ async function getCamSingle(req, res) {
     const filename = req.file.originalname;
     const fileContent = req.file.buffer;
 
+    // Clear cam_result folder before starting new analysis
+    const camResultDir = "./cam_result";
+    if (fs.existsSync(camResultDir)) {
+      const existingFiles = fs.readdirSync(camResultDir);
+      for (const file of existingFiles) {
+        if (file.endsWith(".txt")) {
+          fs.unlinkSync(path.join(camResultDir, file));
+        }
+      }
+      console.log("Cleared previous cam_result files");
+    }
+
     const chunks = await loadOrProcessPDF(filename, fileContent);
 
-    const documents = await contentFromDoc([6, 7]);
-    const fieldDefinitions = documents[0];
-    const systemTemplate = documents[1];
+    const systemTemplate = cam.system;
 
     const llmAdapter = getLLMAdapter();
     let inputTokens = 0;
-    let outputTokens = 0;
+    let outputTokens = 0; 
 
     try {
       for (let i = 0; i < chunks.length; i++) {
@@ -500,6 +511,7 @@ async function getCamSingle(req, res) {
             i === 0 ? null : chunks[i - 1].original_page_text;
 
           let systemPrompt = systemTemplate
+            .replace("{FILENAME}", filename)
             .replace("{CURRENT_PAGE_NUMBER}", String(i + 1))
             .replace("{PREVIOUS_PAGE_NUMBER}", String(i))
             .replace("{NEXT_PAGE_NUMBER}", String(i + 2))
@@ -517,6 +529,14 @@ async function getCamSingle(req, res) {
             { role: "system", content: systemPrompt },
             { role: "user", content: chunkData },
           ];
+          // if (!fs.existsSync("./payloads")) {
+          //   fs.mkdirSync("./payloads", { recursive: true });
+          // }
+          // fs.writeFileSync(
+          //   path.join("./payloads", `${i}_payload.txt`),
+          //   String(payload),
+          //   "utf8"
+          // );
 
           const response = await llmAdapter.get_non_streaming_response(payload);
           const messageContent = response.choices[0].message.content;
@@ -549,9 +569,6 @@ async function getCamSingle(req, res) {
     const folderPath = "./cam_result";
     console.log("folder checked");
 
-    if (!fs.existsSync(folderPath)) {
-      return res.json({ tokens: [inputTokens, outputTokens] });
-    }
 
     const files = fs.readdirSync(folderPath);
     const txtFiles = files.filter((f) => f.endsWith(".txt"));
@@ -562,10 +579,6 @@ async function getCamSingle(req, res) {
       .filter((n) => !isNaN(n));
     console.log("numbers extracted");
 
-    if (numbers.length === 0) {
-      return res.json({ tokens: [inputTokens, outputTokens] });
-    }
-
     const lastNumber = Math.max(...numbers);
     console.log(lastNumber);
 
@@ -575,6 +588,18 @@ async function getCamSingle(req, res) {
     const lastFilePath = path.join(folderPath, lastFile);
     if (fs.existsSync(lastFilePath)) {
       const data = JSON.parse(fs.readFileSync(lastFilePath, "utf8"));
+
+      // Clean up: delete all txt files in cam_result folder
+      try {
+        for (const file of txtFiles) {
+          const filePath = path.join(folderPath, file);
+          fs.unlinkSync(filePath);
+        }
+        console.log("Cleaned up cam_result folder");
+      } catch (cleanupError) {
+        console.error("Error cleaning up cam_result files:", cleanupError);
+      }
+
       return res.json({ data });
     }
 
