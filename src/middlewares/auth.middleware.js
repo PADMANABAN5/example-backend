@@ -1,6 +1,9 @@
-require("dotenv").config();
-const crypto = require("crypto");
 const { verifyToken } = require("../utils/jwt");
+const crypto = require("crypto");
+
+
+const IV_LENGTH = 12; // AES-GCM standard
+const ALGORITHM = "aes-256-gcm";
 
 exports.auth = (req, res, next) => {
   const authHeader = req.headers.authorization;
@@ -19,16 +22,28 @@ exports.auth = (req, res, next) => {
   }
 };
 
+exports.decrypt = (encryptedPassword) => {
+  try {
+    if (!encryptedPassword) return null;
 
-exports.decrypt = function decryptPassword(encryptedPassword) {
-  const PRIVATE_KEY = process.env.PRIVATE_KEY?.replace(/\\n/g, "\n");
+    const key = Buffer.from(process.env.PASSWORD_ENCRYPTION_KEY, "base64");
+    const data = Buffer.from(encryptedPassword, "base64");
 
-  return crypto.privateDecrypt(
-    {
-      key: PRIVATE_KEY,
-      padding: crypto.constants.RSA_PKCS1_OAEP_PADDING,
-      oaepHash: "sha256",
-    },
-    Buffer.from(encryptedPassword, "base64")
-  ).toString("utf8");
+    const iv = data.slice(0, IV_LENGTH);
+    const authTag = data.slice(IV_LENGTH, IV_LENGTH + 16);
+    const encrypted = data.slice(IV_LENGTH + 16);
+
+    const decipher = crypto.createDecipheriv(ALGORITHM, key, iv);
+    decipher.setAuthTag(authTag);
+
+    const decrypted = Buffer.concat([
+      decipher.update(encrypted),
+      decipher.final(),
+    ]);
+
+    return decrypted.toString("utf8");
+  } catch (err) {
+    console.error("Password decryption failed:", err.message);
+    return null;
+  }
 };
