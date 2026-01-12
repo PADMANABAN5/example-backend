@@ -3,17 +3,26 @@ const structure = {
     premisesAndTerm: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       keyParameters: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       narrative: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high" 
@@ -21,22 +30,34 @@ const structure = {
     taxes: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       definition: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       keyParameters: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       narrative: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -44,37 +65,58 @@ const structure = {
     operatingExpenses: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       definition: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       keyParameters: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       billingTimeline: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       formulas: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       capitalRules: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       narrative: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -82,12 +124,18 @@ const structure = {
     repairsAndMaintenance: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       narrative: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -95,7 +143,10 @@ const structure = {
     alterations: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -103,7 +154,10 @@ const structure = {
     signs: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -111,19 +165,28 @@ const structure = {
     services: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
     },
     insurance: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       keyParameters: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -131,7 +194,10 @@ const structure = {
     casualty: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -139,7 +205,10 @@ const structure = {
     liabilityAndIndemnification: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -147,7 +216,10 @@ const structure = {
     use: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -155,7 +227,10 @@ const structure = {
     landlordsRightOfEntry: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -163,7 +238,10 @@ const structure = {
     assignmentAndSubletting: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -171,7 +249,10 @@ const structure = {
     parking: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -179,7 +260,10 @@ const structure = {
     condemnation: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -187,7 +271,10 @@ const structure = {
     holdover: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -195,7 +282,10 @@ const structure = {
     quietEnjoyment: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -203,7 +293,10 @@ const structure = {
     defaultAndRemedies: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -211,7 +304,10 @@ const structure = {
     subordination: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -219,7 +315,10 @@ const structure = {
     liens: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -227,7 +326,10 @@ const structure = {
     hazardousMaterials: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -235,7 +337,10 @@ const structure = {
     rulesAndRegulations: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -243,7 +348,10 @@ const structure = {
     brokerage: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -251,7 +359,10 @@ const structure = {
     estoppel: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -259,7 +370,10 @@ const structure = {
     notices: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -267,7 +381,10 @@ const structure = {
     rightOfFirstRefusalOffer: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -275,7 +392,10 @@ const structure = {
     expansionAndRelocation: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -283,7 +403,10 @@ const structure = {
     landlordDefault: {
       synopsis: {
         value: "",
-        citation: "",
+        citation: {
+          page_number: null,
+          searchableTerm: "",
+        },
         amendments: [],
       },
       certainty: "low/medium/high",
@@ -306,8 +429,74 @@ Many sections below share a common structure. Here's what those fields represent
 * **keyParameters**: Specific data points extracted from the clause, such as dates, amounts, percentages, or other critical terms.
 * **narrative**: The full, verbatim text of the clause as it appears in the lease document.
 * **definition**: The specific legal definition of a term as provided by the lease (e.g., what qualifies as a "Tax" or "Operating Expense").
-* **citation**: The page number in the source document where the information is located.
 * **amendments**: A list of any modifications or changes that apply to that specific piece of information.
+
+---
+
+### Citation Object (CRITICAL - MUST FOLLOW THIS STRUCTURE EXACTLY)
+The **citation** field is an object containing precise location information for pinpointing the source text in the PDF document. This is essential for verification and reference.
+
+**Structure:**
+\`\`\`json
+{
+  "page_number": <integer>,
+  "searchableTerm": "<string>"
+}
+\`\`\`
+
+**Field Requirements:**
+
+1. **page_number** (integer, required):
+   - MUST be a strictly integer value (e.g., 1, 15, 42)
+   - Represents the PDF page number where the cited information is found
+   - Use 1-based indexing (first page = 1, not 0)
+   - If the information spans multiple pages, use the page number where the key content begins
+   - Set to null only if page number cannot be determined
+
+2. **searchableTerm** (string, required):
+   - MUST be a verbatim text snippet that appears EXACTLY as written in the PDF
+   - This term will be used for text search to pinpoint the exact location in the document
+   - Choose a unique, distinctive phrase (10-50 characters recommended) that:
+     - Appears exactly once on that page (or is highly unique)
+     - Is unlikely to match other content in the document
+     - Contains the most critical/identifying information from the clause
+   - Do NOT paraphrase or modify the text - copy it character-for-character
+   - Include any special characters, punctuation, or formatting as they appear
+   - Avoid generic terms like "Tenant shall" or "Landlord agrees" - be specific
+
+**Examples:**
+
+Good citation:
+\`\`\`json
+{
+  "page_number": 23,
+  "searchableTerm": "Base Year shall mean the calendar year 2024"
+}
+\`\`\`
+
+Good citation (with specific amount):
+\`\`\`json
+{
+  "page_number": 15,
+  "searchableTerm": "security deposit of $45,000.00"
+}
+\`\`\`
+
+Bad citation (too generic):
+\`\`\`json
+{
+  "page_number": 15,
+  "searchableTerm": "the tenant shall pay"
+}
+\`\`\`
+
+Bad citation (paraphrased, not verbatim):
+\`\`\`json
+{
+  "page_number": 15,
+  "searchableTerm": "tenant pays 45000 dollars as deposit"
+}
+\`\`\`
 
 ---
 
@@ -432,4 +621,3 @@ module.exports = {
   structure,
   field_descriptions,
 };
-
