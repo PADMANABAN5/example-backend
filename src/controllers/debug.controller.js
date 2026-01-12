@@ -275,7 +275,7 @@ async function getAuditDetails(req, res) {
       },
       {
         role: "user",
-          content:
+        content:
           data +
           `Critically analyze the provided Lease Agreement by comparing clauses and identifying all terms that are ambiguous, 
                     rely on subjective future agreement, contain internal conflicts, or represent significant, unquantified financial/operational 
@@ -408,16 +408,17 @@ async function getCam(req, res) {
     };
 
     const response = await llmAdapter.get_non_streaming_response(payload);
-    
+
     // Try to parse as JSON directly
     try {
       const parsed = JSON.parse(response);
       return res.json(parsed);
     } catch (e) {
       // If response is not JSON, try to get content from choices
-      const messageContent = response.choices?.[0]?.message?.content || JSON.stringify(response);
+      const messageContent =
+        response.choices?.[0]?.message?.content || JSON.stringify(response);
       fs.writeFileSync("./full-output.txt", messageContent, "utf8");
-      
+
       const messageDict = parseLLMResponse(messageContent);
       return res.json(messageDict);
     }
@@ -461,13 +462,15 @@ async function getCamSingle(req, res) {
 
     const llmAdapter = getLLMAdapter();
     let inputTokens = 0;
-    let outputTokens = 0; 
+    let outputTokens = 0;
 
     try {
       for (let i = 0; i < chunks.length; i++) {
         const chunk = chunks[i];
         console.log(
-          `Processing chunk ${i + 1}/${chunks.length} - Page ${chunk.page_number}`
+          `Processing chunk ${i + 1}/${chunks.length} - Page ${
+            chunk.page_number
+          }`
         );
 
         try {
@@ -501,10 +504,7 @@ async function getCamSingle(req, res) {
             .replace("{NEXT_PAGE_CONTENT}", null)
             .replace("{PREVIOUS_PAGE_CONTENT}", previousPageContent || null)
             .replace("{CURRENT_PAGE_CONTENT}", chunk.original_page_text)
-            .replace(
-              "{PREVIOUSLY_EXTRACTED_CAM_RULES}",
-              previousCam || "None"
-            );
+            .replace("{PREVIOUSLY_EXTRACTED_CAM_RULES}", previousCam || "None");
 
           systemPrompt += cam.JSON_PROD_INSTRUCTIONS;
 
@@ -551,7 +551,6 @@ async function getCamSingle(req, res) {
     // After processing all chunks, get the last file
     const folderPath = "./cam_result";
     console.log("folder checked");
-
 
     const files = fs.readdirSync(folderPath);
     const txtFiles = files.filter((f) => f.endsWith(".txt"));
@@ -625,7 +624,8 @@ async function amendmentAnalysis(req, res) {
 
     const chunks = await loadOrProcessPDF(filename, fileContent);
 
-    let data = "Given below is the data of a Amendment file of a particular Lease\n";
+    let data =
+      "Given below is the data of a Amendment file of a particular Lease\n";
     for (let i = 0; i < chunks.length; i++) {
       const chunk = chunks[i];
       data += `\n\n
@@ -643,15 +643,19 @@ async function amendmentAnalysis(req, res) {
 
     // Get lease_id and user context
     const leaseId = req.headers["x-lease-id"] || req.headers["lease-id"];
-    const userId = req.user?.user_id || req.headers["x-user-id"] || req.headers["user-id"];
+    const userId =
+      req.user?.user_id || req.headers["x-user-id"] || req.headers["user-id"];
 
     // LeaseModel.getByIdFull expects a user context object (user_id + optional organization_id)
     const userContext = req.user || {
       user_id: userId,
-      organization_id: null,
+      organization_id: req.user?.organization_id || null,
     };
 
-    console.log("amendmentAnalysis context:", { leaseId, userId: userContext?.user_id });
+    console.log("amendmentAnalysis context:", {
+      leaseId,
+      userId: userContext?.user_id,
+    });
     if (!leaseId) {
       return res.status(400).json({
         error: "lease_id is required in headers (x-lease-id or lease-id)",
@@ -670,15 +674,13 @@ async function amendmentAnalysis(req, res) {
       let lease = await LeaseModel.getByIdFull(leaseId, userContext);
       if (process.env.DEV === "true") {
         leaseOutput = MOCK_LEASE_RESPONSE;
-      }
-      else {
+      } else {
         if (!lease) {
           return res.status(404).json({ error: "Lease not found" });
         }
         // Extract lease_details if available, otherwise use the full lease object
-        leaseOutput = lease
+        leaseOutput = lease;
       }
-      
     } catch (error) {
       console.error("Error fetching lease:", error);
       return res.status(500).json({
@@ -700,13 +702,17 @@ async function amendmentAnalysis(req, res) {
       { role: "system", content: amendments.system },
       { role: "user", content: data },
     ];
-    
+
     // Use retry mechanism for LLM calls
     const messageDict = await callLLMWithRetry(llmAdapter, payload);
 
     // Check if the response is the full lease object structure
     // If it has lease_details.details, use it directly
-    if (messageDict && messageDict.lease_details && messageDict.lease_details.details) {
+    if (
+      messageDict &&
+      messageDict.lease_details &&
+      messageDict.lease_details.details
+    ) {
       // Ensure filename is added to lease_details.details
       if (!messageDict.lease_details.details.filename) {
         messageDict.lease_details.details.filename = filename;
@@ -723,7 +729,7 @@ async function amendmentAnalysis(req, res) {
           _id: leaseOutput._id ? `${leaseOutput._id}_details` : null,
           user_id: leaseOutput.user_id,
           lease_id: leaseOutput._id,
-          details: {}
+          details: {},
         };
       }
       if (!leaseOutput.lease_details.details) {
@@ -731,7 +737,13 @@ async function amendmentAnalysis(req, res) {
       }
 
       // Merge the updated sections into lease_details.details
-      const sectionsToMerge = ['info', 'space', 'charge-schedules', 'misc', 'audit'];
+      const sectionsToMerge = [
+        "info",
+        "space",
+        "charge-schedules",
+        "misc",
+        "audit",
+      ];
       for (const section of sectionsToMerge) {
         if (messageDict[section]) {
           leaseOutput.lease_details.details[section] = messageDict[section];
@@ -739,10 +751,14 @@ async function amendmentAnalysis(req, res) {
       }
 
       // Preserve existing cam-single if it exists and wasn't updated
-      if (leaseOutput.lease_details.details['cam-single'] && !messageDict['cam-single']) {
+      if (
+        leaseOutput.lease_details.details["cam-single"] &&
+        !messageDict["cam-single"]
+      ) {
         // Keep existing cam-single
-      } else if (messageDict['cam-single']) {
-        leaseOutput.lease_details.details['cam-single'] = messageDict['cam-single'];
+      } else if (messageDict["cam-single"]) {
+        leaseOutput.lease_details.details["cam-single"] =
+          messageDict["cam-single"];
       }
 
       // Add filename to lease_details.details
@@ -756,7 +772,11 @@ async function amendmentAnalysis(req, res) {
 
     // Fallback: return the messageDict as-is if leaseOutput is not available
     // Ensure filename is added if messageDict has lease_details.details structure
-    if (messageDict && messageDict.lease_details && messageDict.lease_details.details) {
+    if (
+      messageDict &&
+      messageDict.lease_details &&
+      messageDict.lease_details.details
+    ) {
       if (!messageDict.lease_details.details.filename) {
         messageDict.lease_details.details.filename = filename;
       }
@@ -783,4 +803,3 @@ module.exports = {
   compileCamResults,
   amendmentAnalysis,
 };
-
