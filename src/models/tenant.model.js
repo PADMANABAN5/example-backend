@@ -9,27 +9,52 @@ class TenantModel {
         {
           user_id: new ObjectId(data.user_id),
           tenant_name: data.tenant_name,
+          organization_id: data.organization_id
+            ? new ObjectId(data.organization_id)
+            : null, // Save org if exists
           created_at: new Date(),
         },
         { session }
       );
   }
 
-  static async getById(id) {
-    return getDB()
-      .collection(COLLECTION)
-      .findOne({ _id: new ObjectId(id) });
+  static async getById(id, user) {
+    const query = { _id: new ObjectId(id) };
+
+    if (user.organization_id) {
+      query.organization_id = new ObjectId(user.organization_id);
+    } else {
+      query.user_id = new ObjectId(user.user_id);
+    }
+
+    return getDB().collection(COLLECTION).findOne(query);
   }
 
-  static async getTenantSummaryByUser(user_id) {
+  static async getById(id, user) {
+    const query = { _id: new ObjectId(id) };
+
+    if (user.organization_id) {
+      query.organization_id = new ObjectId(user.organization_id);
+    } else {
+      query.user_id = new ObjectId(user.user_id);
+    }
+
+    return getDB().collection(COLLECTION).findOne(query);
+  }
+
+  static async getTenantSummaryByUser(user) {
+    const matchQuery = {};
+
+    if (user.organization_id) {
+      matchQuery.organization_id = new ObjectId(user.organization_id);
+    } else {
+      matchQuery.user_id = new ObjectId(user.user_id);
+    }
+
     return getDB()
       .collection(COLLECTION)
       .aggregate([
-        {
-          $match: {
-            user_id: new ObjectId(user_id),
-          },
-        },
+        { $match: matchQuery },
         {
           $lookup: {
             from: "leases",
@@ -39,10 +64,7 @@ class TenantModel {
           },
         },
         {
-          $unwind: {
-            path: "$leases",
-            preserveNullAndEmptyArrays: true,
-          },
+          $unwind: { path: "$leases", preserveNullAndEmptyArrays: true },
         },
         {
           $lookup: {
@@ -53,30 +75,21 @@ class TenantModel {
           },
         },
         {
-          $unwind: {
-            path: "$unit",
-            preserveNullAndEmptyArrays: true,
-          },
+          $unwind: { path: "$unit", preserveNullAndEmptyArrays: true },
         },
         {
           $group: {
             _id: "$_id",
             tenant_name: { $first: "$tenant_name" },
             total_units: {
-              $sum: {
-                $cond: [{ $ifNull: ["$unit._id", false] }, 1, 0],
-              },
+              $sum: { $cond: [{ $ifNull: ["$unit._id", false] }, 1, 0] },
             },
             monthly_rent: {
-              $sum: {
-                $ifNull: ["$unit.monthly_rent", 0],
-              },
+              $sum: { $ifNull: ["$leases.monthly_rent", 0] }, // use lease.monthly_rent (current period)
             },
           },
         },
-        {
-          $sort: { tenant_name: 1 },
-        },
+        { $sort: { tenant_name: 1 } },
       ])
       .toArray();
   }

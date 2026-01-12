@@ -4,7 +4,7 @@ const router = express.Router();
 const { auth } = require("../middlewares/auth.middleware");
 const { handleUpload } = require("../middlewares/upload.middleware");
 const LeaseController = require("../controllers/lease.controller");
-const LeaseDetailsVersion = require("../controllers/leaseDetailsVersion.controller")
+const LeaseDetailsVersion = require("../controllers/leaseDetailsVersion.controller");
 
 router.get("/:id", auth, LeaseController.getById);
 router.patch("/:id/details", auth, LeaseController.updateLeaseDetails);
@@ -38,5 +38,8 @@ router.patch(
   auth,
   LeaseDetailsVersion.updateLeaseDetailsVersion
 );
+
+//updating periods (frontend calls on afer login/dashboard load)
+router.post("/update-periods", auth, LeaseController.updateCurrentPeriods);
 
 module.exports = router;

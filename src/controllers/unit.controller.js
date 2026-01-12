@@ -87,6 +87,7 @@ class UnitController {
         const property = await PropertyModel.create(
           {
             user_id: req.user.user_id,
+            organization_id: req.user.organization_id || null,
             property_name,
             address,
           },
@@ -115,6 +116,7 @@ class UnitController {
         const tenant = await TenantModel.create(
           {
             user_id: req.user.user_id,
+            organization_id: req.user.organization_id || null,
             tenant_name,
           },
           session
@@ -125,6 +127,7 @@ class UnitController {
       const unit = await UnitModel.create(
         {
           user_id: req.user.user_id,
+          organization_id: req.user.organization_id || null,
           property_id: propertyId,
           unit_number,
           square_ft,
@@ -136,6 +139,7 @@ class UnitController {
       const lease = await LeaseModel.create(
         {
           user_id: req.user.user_id,
+          organization_id: req.user.organization_id || null,
           tenant_id: tenantId,
           unit_id: unit.insertedId,
         },
@@ -153,6 +157,7 @@ class UnitController {
       const docResult = await LeaseDocumentModel.create(
         {
           user_id: req.user.user_id,
+          organization_id: req.user.organization_id || null,
           lease_id: lease.insertedId,
           document_name: req.file.originalname,
           document_type,
@@ -166,6 +171,7 @@ class UnitController {
       await LeaseDetailModel.createVersion(
         {
           user_id: req.user.user_id,
+          organization_id: req.user.organization_id || null,
           lease_id: lease.insertedId,
           source_document_id: docResult.insertedId,
           version: 1,

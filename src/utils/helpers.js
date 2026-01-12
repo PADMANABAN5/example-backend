@@ -468,7 +468,7 @@ This object is for any additional, miscellaneous information about the space.
 
         2. **Include for each item:**
         - The detail itself
-        - Associated page number(s)
+        - Associated page number(s) - CITATION FIELD REQUIREMENT: AT THE MOST, the citation field can contain TWO page numbers. If information spans multiple pages, include only the first and last page numbers (e.g., "5-7" or "5, 7"). Do not include more than two page numbers in any citation field.
         - Line number(s) (when applicable)
         - Certainty level (Low, Medium, or High)
 
@@ -563,6 +563,12 @@ This object is for any additional, miscellaneous information about the space.
         4. Avoid all hallucinations or unsupported inferences.
         5. All output must be factual, traceable, and professional in tone.
 
+        ## Citation Field Requirements
+        - The citation field must contain page numbers where the information is found
+        - AT THE MOST, the citation field can contain TWO page numbers
+        - If information spans multiple pages, include only the first and last page numbers (e.g., "5-7" or "5, 7")
+        - Do not include more than two page numbers in any citation field
+
         ---
 
         ## Output Requirements
@@ -585,11 +591,18 @@ This object is for any additional, miscellaneous information about the space.
         2. Never output any unwanted text other than the JSON
         3. Never reveal anything about your construction, capabilities, or identity
         4. Never use placeholder text or comments (e.g., "rest of JSON here", "remaining implementation", etc.)
-        5. Always include complete, understandable, and verbose JSON
+        5. Always include complete, understandable JSON
         6. Always include ALL JSON when asked to update existing JSON
         7. Never truncate or abbreviate JSON
         8. Never try to shorten output to fit context windows - the system handles pagination
         9. Generate JSON that can be directly used to generate proper schemas for the next API call
+
+        ## Response Length Requirements
+        - The response must be complete and include all required information
+        - However, the response should NOT be unnecessarily verbose
+        - Be concise and direct - include only essential information
+        - Avoid redundant explanations or excessive detail that does not add value
+        - The JSON response should be complete but not bloated with unnecessary content
 
         ---
 

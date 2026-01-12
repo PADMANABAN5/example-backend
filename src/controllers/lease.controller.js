@@ -25,10 +25,7 @@ class LeaseController {
   // GET COMPLETE LEASE
   static async getById(req, res) {
     try {
-      const lease = await LeaseModel.getByIdFull(
-        req.params.id,
-        req.user.user_id
-      );
+      const lease = await LeaseModel.getByIdFull(req.params.id, req.user);
 
       if (!lease) {
         return res.status(404).json({ error: "Lease not found" });
@@ -54,7 +51,7 @@ class LeaseController {
 
       await LeaseModel.upsertLeaseDetails(
         req.params.id,
-        req.user.user_id,
+        req.user,
         lease_details
       );
 
@@ -98,6 +95,7 @@ class LeaseController {
 
       await LeaseDocumentModel.create({
         user_id: req.user.user_id,
+        organization_id: req.user.organization_id || null,
         lease_id: leaseId,
         document_name: req.file.originalname,
         document_type,
@@ -171,6 +169,7 @@ class LeaseController {
       const docResult = await LeaseDocumentModel.create(
         {
           user_id: req.user.user_id,
+          organization_id: req.user.organization_id || null,
           lease_id: req.params.id,
           document_name: req.file.originalname,
           document_type,
@@ -204,6 +203,7 @@ class LeaseController {
       await LeaseDetailModel.createVersion(
         {
           user_id: req.user.user_id,
+          organization_id: req.user.organization_id || null,
           lease_id: req.params.id,
           source_document_id: docResult.insertedId,
           version,
@@ -243,7 +243,7 @@ class LeaseController {
     try {
       const { id: leaseId, documentId } = req.params;
 
-      const lease = await LeaseModel.getByIdFull(leaseId, req.user.user_id);
+      const lease = await LeaseModel.getByIdFull(leaseId, req.user);
 
       if (!lease) {
         return res.status(404).json({ error: "Lease not found" });
@@ -252,7 +252,7 @@ class LeaseController {
       const leaseDetails = await LeaseDetailModel.getByDocumentId(
         leaseId,
         documentId,
-        req.user.user_id
+        req.user
       );
 
       if (!leaseDetails) {
@@ -283,7 +283,7 @@ class LeaseController {
     try {
       const leaseId = req.params.id;
 
-      const lease = await LeaseModel.getByIdFull(leaseId, req.user.user_id);
+      const lease = await LeaseModel.getByIdFull(leaseId, req.user);
 
       if (!lease) {
         return res.status(404).json({ error: "Lease not found" });
@@ -291,7 +291,7 @@ class LeaseController {
 
       const timeline = await LeaseDetailModel.getVersionTimeline(
         leaseId,
-        req.user.user_id
+        req.user
       );
 
       return res.json({ data: timeline });
@@ -307,10 +307,7 @@ class LeaseController {
     try {
       const { documentId } = req.params;
 
-      const doc = await LeaseDocumentModel.getById(
-        documentId,
-        req.user.user_id
-      );
+      const doc = await LeaseDocumentModel.getById(documentId, req.user);
 
       if (!doc) {
         return res.status(404).json({ error: "Document not found" });
@@ -327,6 +324,19 @@ class LeaseController {
     } catch (err) {
       console.error("Get Document Error:", err);
       return res.status(500).json({ error: "Failed to read document" });
+    }
+  }
+
+  static async updateCurrentPeriods(req, res) {
+    try {
+      await LeaseModel.updateCurrentPeriodsForUser(req.user);
+      return res.json({
+        success: true,
+        message: "Leases updated with current period details",
+      });
+    } catch (err) {
+      console.error("Update Current Periods Error:", err);
+      return res.status(500).json({ error: "Failed to update leases" });
     }
   }
 }
