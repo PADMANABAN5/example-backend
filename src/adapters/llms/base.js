@@ -9,6 +9,7 @@ class BaseLLMAdapter {
 
   /**
    * Get a non-streaming response from the LLM
+   * Added one more line
    * @param {Array|Object} payload - The payload to send to the LLM
    * @returns {Promise<Object>} Response object with choices array
    */
