@@ -641,10 +641,17 @@ async function amendmentAnalysis(req, res) {
             `;
     }
 
-    // Get lease_id and user_id from headers
+    // Get lease_id and user context
     const leaseId = req.headers["x-lease-id"] || req.headers["lease-id"];
     const userId = req.user?.user_id || req.headers["x-user-id"] || req.headers["user-id"];
-    console.log(leaseId, userId);
+
+    // LeaseModel.getByIdFull expects a user context object (user_id + optional organization_id)
+    const userContext = req.user || {
+      user_id: userId,
+      organization_id: null,
+    };
+
+    console.log("amendmentAnalysis context:", { leaseId, userId: userContext?.user_id });
     if (!leaseId) {
       return res.status(400).json({
         error: "lease_id is required in headers (x-lease-id or lease-id)",
@@ -660,7 +667,7 @@ async function amendmentAnalysis(req, res) {
     // Fetch lease from database using LeaseModel
     let leaseOutput = null;
     try {
-      let lease = await LeaseModel.getByIdFull(leaseId, userId);
+      let lease = await LeaseModel.getByIdFull(leaseId, userContext);
       if (process.env.DEV === "true") {
         leaseOutput = MOCK_LEASE_RESPONSE;
       }
