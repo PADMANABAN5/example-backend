@@ -46,27 +46,114 @@ function buildChunkData(chunks) {
 }
 
 /**
- * Parse LLM response with fallback handling
+ * Strip markdown code blocks and clean LLM response
+ * @param {string} content - Raw LLM response content
+ * @returns {string} Cleaned content ready for JSON parsing
+ */
+function cleanLLMResponse(content) {
+  let cleaned = content.trim();
+  
+  // Remove markdown code blocks (```json ... ``` or ``` ... ```)
+  if (cleaned.startsWith("```json")) {
+    cleaned = cleaned.slice(7);
+  } else if (cleaned.startsWith("```")) {
+    cleaned = cleaned.slice(3);
+  }
+  
+  if (cleaned.endsWith("```")) {
+    cleaned = cleaned.slice(0, -3);
+  }
+  
+  cleaned = cleaned.trim();
+  
+  // Find the first { and last } to extract just the JSON object
+  const firstBrace = cleaned.indexOf("{");
+  const lastBrace = cleaned.lastIndexOf("}");
+  
+  if (firstBrace !== -1 && lastBrace !== -1 && lastBrace > firstBrace) {
+    cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+  }
+  
+  return cleaned.trim();
+}
+
+/**
+ * Parse LLM response - throws error on failure for retry handling
  * @param {string} content - LLM response content
  * @returns {Object} Parsed JSON object
+ * @throws {Error} If JSON parsing fails after all cleanup attempts
  */
 function parseLLMResponse(content) {
+  // First, clean the response (strip markdown blocks, trim, etc.)
+  const cleaned = cleanLLMResponse(content);
+  
+  // Try to parse the cleaned content
   try {
-    return JSON.parse(content);
+    return JSON.parse(cleaned);
   } catch (jsonError) {
+    // Try additional cleanup for Python-style dicts (single quotes)
     try {
-      // Try to handle single-quoted Python-style dicts
-      // Replace single quotes with double quotes for JSON parsing
-      const cleaned = content
+      const pythonCleaned = cleaned
         .replace(/'/g, '"')
         .replace(/(\w+):/g, '"$1":')
         .replace(/:\s*"([^"]*)"/g, ': "$1"');
-      return JSON.parse(cleaned);
+      return JSON.parse(pythonCleaned);
     } catch (evalError) {
-      // Fallback - wrap raw content
-      return { content: content };
+      // Throw error instead of fallback - allows retry mechanism to catch it
+      throw new Error(`Failed to parse LLM response as JSON: ${jsonError.message}. Content preview: ${content.substring(0, 200)}...`);
     }
   }
+}
+
+/**
+ * Sleep utility for retry delays
+ * @param {number} ms - Milliseconds to sleep
+ * @returns {Promise<void>}
+ */
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+/**
+ * Call LLM with exponential retry on parsing failures
+ * @param {Object} llmAdapter - LLM adapter instance
+ * @param {Array} payload - Messages payload for the LLM
+ * @param {number} maxRetries - Maximum number of retries (default: 3)
+ * @returns {Promise<Object>} Parsed JSON response
+ * @throws {Error} If all retry attempts fail
+ */
+async function callLLMWithRetry(llmAdapter, payload, maxRetries = 3) {
+  const baseDelay = 1000; // 1 second initial delay
+  let lastError = null;
+  
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      console.log(`LLM call attempt ${attempt + 1} of ${maxRetries + 1}`);
+      
+      const response = await llmAdapter.get_non_streaming_response(payload);
+      const messageContent = response.choices[0].message.content;
+      
+      // This will throw if parsing fails
+      const parsedResponse = parseLLMResponse(messageContent);
+      
+      console.log(`LLM call succeeded on attempt ${attempt + 1}`);
+      return parsedResponse;
+      
+    } catch (error) {
+      lastError = error;
+      console.error(`LLM call attempt ${attempt + 1} failed:`, error.message);
+      
+      // If we have retries left, wait with exponential backoff
+      if (attempt < maxRetries) {
+        const delay = baseDelay * Math.pow(2, attempt); // 1s, 2s, 4s
+        console.log(`Retrying in ${delay}ms...`);
+        await sleep(delay);
+      }
+    }
+  }
+  
+  // All retries exhausted
+  throw new Error(`LLM call failed after ${maxRetries + 1} attempts. Last error: ${lastError.message}`);
 }
 
 /**
@@ -222,10 +309,60 @@ This object is for any additional, miscellaneous information about the space.
         * **keyParameters**: Specific data points extracted from the clause, such as dates, amounts, percentages, or other critical terms.
         * **narrative**: The full, verbatim text of the clause as it appears in the lease document.
         * **definition**: The specific legal definition of a term as provided by the lease (e.g., what qualifies as a "Tax" or "Operating Expense").
-        * **citation**: The page number in the source document where the information is located.
         * **amendments**: A list of any modifications or changes that apply to that specific piece of information.
 
         ---
+
+        ### Citation Object (CRITICAL - MUST FOLLOW THIS STRUCTURE EXACTLY)
+        The **citation** field is an object containing precise location information for pinpointing the source text in the PDF document. This is essential for verification and reference.
+
+        **Structure:**
+        \`\`\`json
+        {
+          "page_number": <integer>,
+          "searchableTerm": "<string>"
+        }
+        \`\`\`
+
+        **Field Requirements:**
+
+        1. **page_number** (integer, required):
+          - MUST be a strictly integer value (e.g., 1, 15, 42)
+          - Represents the PDF page number where the cited information is found
+          - Use 1-based indexing (first page = 1, not 0)
+          - If the information spans multiple pages, use the page number where the key content begins
+          - Set to null only if page number cannot be determined
+
+        2. **searchableTerm** (string, required):
+          - MUST be a verbatim text snippet that appears EXACTLY as written in the PDF
+          - This term will be used for text search to pinpoint the exact location in the document
+          - Choose a unique, distinctive phrase (10-20 characters recommended) that:
+            - Appears exactly once on that page (or is highly unique)
+            - Is unlikely to match other content in the document
+            - Contains the most critical/identifying information from the clause
+          - Do NOT paraphrase or modify the text - copy it character-for-character
+          - Include any special characters, punctuation, or formatting as they appear
+
+        **Examples:**
+
+        Good citation:
+        \`\`\`json
+        {
+          "page_number": 23,
+          "searchableTerm": "Base Year shall mean"
+        }
+        \`\`\`
+
+        Good citation (with specific amount):
+        \`\`\`json
+        {
+          "page_number": 15,
+          "searchableTerm": "security deposit"
+        }
+        \`\`\`
+
+        ---
+
 
         ### premisesAndTerm
         Defines the leased property and the duration of the lease agreement.
@@ -666,8 +803,29 @@ This object is for any additional, miscellaneous information about the space.
 
         **Remember:** The system will handle pagination if needed - never truncate or shorten JSON output.
 
+        ---
 
+        ## FINAL OUTPUT FORMAT - CRITICAL
 
+        Your response will be parsed programmatically. Follow these rules EXACTLY:
+
+        1. **START WITH {** - Your response MUST begin with an opening curly brace
+        2. **END WITH }** - Your response MUST end with a closing curly brace
+        3. **NO MARKDOWN** - Do NOT wrap your response in json code blocks or triple backtick blocks
+        4. **NO PREAMBLE** - Do NOT include any text before the JSON (no "Here is the JSON:", no explanations)
+        5. **NO POSTAMBLE** - Do NOT include any text after the JSON (no summaries, no notes)
+        6. **PURE JSON ONLY** - Output ONLY the raw JSON object, nothing else
+
+        **CORRECT OUTPUT FORMAT:**
+        {"leaseInformation": {...}, "space": {...}, ...}
+
+        **INCORRECT OUTPUT FORMATS (DO NOT DO THESE):**
+        - Wrapping JSON in markdown code blocks (triple backticks)
+        - Here is the extracted data: {"data": ...}  (preamble)
+        - {"data": ...} Note: some fields...  (postamble)
+        - Any response that doesn't start with { or end with }
+
+        Your entire response must be valid JSON that can be parsed with JSON.parse() directly.
 
     `,
     ``,
@@ -1083,6 +1241,7 @@ module.exports = {
   getLLMAdapter: getLLMAdapterInstance,
   buildChunkData,
   parseLLMResponse,
+  callLLMWithRetry,
   loadOrProcessPDF,
   contentFromDoc,
   compileIterativeOutputs,

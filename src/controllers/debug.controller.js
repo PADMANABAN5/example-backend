@@ -4,6 +4,7 @@ const {
   getLLMAdapter,
   buildChunkData,
   parseLLMResponse,
+  callLLMWithRetry,
   loadOrProcessPDF,
   contentFromDoc,
   compileIterativeOutputs,
@@ -57,11 +58,8 @@ async function getLeaseAbstraction(req, res) {
       { role: "user", content: data },
     ];
 
-    const response = await llmAdapter.get_non_streaming_response(payload);
-    console.log(response);
-    const messageContent = response.choices[0].message.content;
-
-    const messageDict = parseLLMResponse(messageContent);
+    // Use retry mechanism for LLM calls
+    const messageDict = await callLLMWithRetry(llmAdapter, payload);
 
     return res.json(messageDict);
   } catch (error) {
@@ -104,11 +102,8 @@ async function getSpace(req, res) {
       { role: "user", content: data },
     ];
 
-    const response = await llmAdapter.get_non_streaming_response(payload);
-    console.log(response);
-    const messageContent = response.choices[0].message.content;
-
-    const messageDict = parseLLMResponse(messageContent);
+    // Use retry mechanism for LLM calls
+    const messageDict = await callLLMWithRetry(llmAdapter, payload);
 
     return res.json(messageDict);
   } catch (error) {
@@ -151,11 +146,8 @@ async function getChargeSchedules(req, res) {
       { role: "user", content: data },
     ];
 
-    const response = await llmAdapter.get_non_streaming_response(payload);
-    console.log(response);
-    const messageContent = response.choices[0].message.content;
-
-    const messageDict = parseLLMResponse(messageContent);
+    // Use retry mechanism for LLM calls
+    const messageDict = await callLLMWithRetry(llmAdapter, payload);
 
     return res.json(messageDict);
   } catch (error) {
@@ -198,11 +190,8 @@ async function getMisc(req, res) {
       { role: "user", content: data },
     ];
 
-    const response = await llmAdapter.get_non_streaming_response(payload);
-    console.log(response);
-    const messageContent = response.choices[0].message.content;
-
-    const messageDict = parseLLMResponse(messageContent);
+    // Use retry mechanism for LLM calls
+    const messageDict = await callLLMWithRetry(llmAdapter, payload);
 
     return res.json(messageDict);
   } catch (error) {
@@ -245,11 +234,8 @@ async function getExecutiveSummary(req, res) {
       { role: "user", content: data },
     ];
 
-    const response = await llmAdapter.get_non_streaming_response(payload);
-    console.log(response);
-    const messageContent = response.choices[0].message.content;
-
-    const messageDict = parseLLMResponse(messageContent);
+    // Use retry mechanism for LLM calls
+    const messageDict = await callLLMWithRetry(llmAdapter, payload);
 
     return res.json(messageDict);
   } catch (error) {
@@ -300,11 +286,8 @@ async function getAuditDetails(req, res) {
       },
     ];
 
-    const response = await llmAdapter.get_non_streaming_response(payload);
-    console.log(response);
-    const messageContent = response.choices[0].message.content;
-
-    const messageDict = parseLLMResponse(messageContent);
+    // Use retry mechanism for LLM calls
+    const messageDict = await callLLMWithRetry(llmAdapter, payload);
 
     return res.json(messageDict);
   } catch (error) {
@@ -711,11 +694,8 @@ async function amendmentAnalysis(req, res) {
       { role: "user", content: data },
     ];
     
-    
-    const response = await llmAdapter.get_non_streaming_response(payload);
-    const messageContent = response.choices[0].message.content;
-
-    const messageDict = parseLLMResponse(messageContent);
+    // Use retry mechanism for LLM calls
+    const messageDict = await callLLMWithRetry(llmAdapter, payload);
 
     // Check if the response is the full lease object structure
     // If it has lease_details.details, use it directly
