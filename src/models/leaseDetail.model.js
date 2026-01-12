@@ -212,6 +212,23 @@ class LeaseDetailModel {
         },
       });
   }
+
+  static deactivateActive(lease_id, user, session) {
+    const query = {
+      lease_id: new ObjectId(lease_id),
+      is_active: true,
+    };
+
+    if (user.organization_id) {
+      query.organization_id = new ObjectId(user.organization_id);
+    } else {
+      query.user_id = new ObjectId(user.user_id);
+    }
+
+    return getDB()
+      .collection(COLLECTION)
+      .updateMany(query, { $set: { is_active: false } }, { session });
+  }
 }
 
 module.exports = LeaseDetailModel;

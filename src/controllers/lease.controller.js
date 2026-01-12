@@ -81,7 +81,7 @@ class LeaseController {
         return res.status(400).json({ error: "Document file is required" });
       }
 
-      const lease = await LeaseModel.getByIdFull(leaseId, req.user.user_id);
+      const lease = await LeaseModel.getByIdFull(leaseId, req.user);
 
       if (!lease) {
         return res.status(404).json({ error: "Lease not found" });
@@ -151,10 +151,7 @@ class LeaseController {
 
       session.startTransaction();
 
-      const lease = await LeaseModel.getByIdFull(
-        req.params.id,
-        req.user.user_id
-      );
+      const lease = await LeaseModel.getByIdFull(req.params.id, req.user);
 
       if (!lease) {
         return res.status(404).json({ error: "Lease not found" });
@@ -178,10 +175,7 @@ class LeaseController {
         session
       );
 
-      const active = await LeaseDetailModel.getActive(
-        req.params.id,
-        req.user.user_id
-      );
+      const active = await LeaseDetailModel.getActive(req.params.id, req.user);
 
       let version = 1;
       let finalDetails = lease_details;
@@ -195,7 +189,7 @@ class LeaseController {
 
         await LeaseDetailModel.deactivateActive(
           req.params.id,
-          req.user.user_id,
+          req.user,
           session
         );
       }

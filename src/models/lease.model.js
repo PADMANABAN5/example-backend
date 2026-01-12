@@ -107,12 +107,12 @@ class LeaseModel {
         },
       },
     ];
-
+    console.log("Match query:", matchQuery);
     const result = await getDB()
       .collection(COLLECTION)
       .aggregate(pipeline)
       .toArray();
-
+    console.log("Found documents:", result.length);
     return result[0] || null;
   }
 
