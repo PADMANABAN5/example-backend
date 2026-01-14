@@ -3,12 +3,12 @@ const { generateToken } = require("../utils/jwt");
 // const { ObjectId } = require("mongodb");
 const UserModel = require("../models/user.model");
 const RoleModel = require("../models/role.model");
-const OrganizationModel = require("../models/organization.model")
-const { decrypt } = require("../middlewares/auth.middleware")
+const OrganizationModel = require("../models/organization.model");
+const { decrypt } = require("../middlewares/auth.middleware");
 
 exports.login = async (req, res) => {
   try {
-    console.log("Login request body:", req.body)
+    console.log("Login request body:", req.body);
     const { email, username, password } = req.body;
 
     if ((!email && !username) || !password) {
@@ -33,6 +33,10 @@ exports.login = async (req, res) => {
       return res.status(401).json({ message: "Account is deactivated" });
     }
 
+    if (user.status !== "active") {
+      return res.status(401).json({ message: "Account is not approved" });
+    }
+
     const decryptedPassword = decrypt(password);
 
     if (!decryptedPassword) {
@@ -44,7 +48,6 @@ exports.login = async (req, res) => {
     if (!isMatch) {
       return res.status(401).json({ message: "Invalid credentials" });
     }
-
 
     const role = await RoleModel.getById(user.role_id);
 
@@ -125,7 +128,6 @@ exports.signup = async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(decryptedPassword, 12);
-
 
     const userId = await UserModel.create({
       name: name.trim(),
