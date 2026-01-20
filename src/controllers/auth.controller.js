@@ -26,8 +26,11 @@ exports.login = async (req, res) => {
     }
 
     if (!user) {
-      return res.status(401).json({ message: "Invalid credentials" });
-    }
+        return res.status(401).json({
+          field: "email_or_username",
+          message: "Email or username not found"
+        });
+      }
 
     if (!user.is_active) {
       return res.status(401).json({ message: "Account is deactivated" });
@@ -40,13 +43,13 @@ exports.login = async (req, res) => {
     const decryptedPassword = decrypt(password);
 
     if (!decryptedPassword) {
-      return res.status(401).json({ message: "Invalid credentials" });
+      return res.status(401).json({ field: "password", message: "Invalid password" });
     }
 
     const isMatch = await bcrypt.compare(decryptedPassword, user.password);
 
     if (!isMatch) {
-      return res.status(401).json({ message: "Invalid credentials" });
+      return res.status(401).json({ field: "password", message: "Invalid password" });
     }
 
     const role = await RoleModel.getById(user.role_id);
